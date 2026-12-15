@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-app-editor-v1",
+  "ontologyApiName": "networkAwaiAppEditor",
+  "ontologySha256": "5cda65ae3488c781bcca635591546f4bb8b6835cafe24da3e49dac63b1b861d7",
+  "ontologyMetadataSha256": "c480e3d3105ee47d927b5d228b75e40cccc0e71d96522629e46822ffddfa4650",
+  "sdkTreeSha256": "e81910ce4400e9d1f07acc2dce1dc3efc76a352dafa6192bde48ea93164f9fce",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "0ff65f8c00735cf69a5957ed784f3a3baea8a7da4d1ecc823616305cdcdb3cbd"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "38aa716bcb5fd5c0eab83800c835ea96a04a748c60a3c7d9ef2520479e23d670"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "99478c9ca4e1ff373d0bd46b36a4444457538e5c00904b16050f2085c1042897"
+    },
+    {
+      "path": "sdk/ontology/actions/compileEditorSurfaceWasm.ts",
+      "sha256": "37d122cdb1789f329c28ac87534482bee8623516bb99a8ca4c63869c6963e441"
+    },
+    {
+      "path": "sdk/ontology/actions/deployAppViewArtifact.ts",
+      "sha256": "43011d7af7764a49877fd3e41fd39989568607e978b7a95558f559187d8e2824"
+    },
+    {
+      "path": "sdk/ontology/actions/executeMigrationRecord.ts",
+      "sha256": "c0171378409ed89c194717ea4fbca3bc89e6d3fd2eaee101d6512dffcb29b741"
+    },
+    {
+      "path": "sdk/ontology/actions/publishKotobaSForm.ts",
+      "sha256": "d8215816908feafbf3c17eaf21c2690fa2799de5b9e11e7e37b0bc453ecf71b6"
+    },
+    {
+      "path": "sdk/ontology/actions/registerKotobaRegistryEntry.ts",
+      "sha256": "62474c09c67c440879263e3e4b464c607c0b8f7ee9aac2620114e5979a48423e"
+    },
+    {
+      "path": "sdk/ontology/actions/reviseAiueosSurfaceSpec.ts",
+      "sha256": "f1524cf76b85751909a0d66e122b8542ed9d8ba0d4a582b3a59ea226f82e2e5f"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "4db4756b67a6cefa894ca5bce41f4a8157eb2eb88f179d1bee53bfb8c0d99f7e"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "3b928c96965e1ce58c18001ae4557cd0ebbb31497ccf0ede70e2df564b64f0bf"
+    },
+    {
+      "path": "sdk/ontology/objects/AiueosSurfaceSpec.ts",
+      "sha256": "5491058f024fe7a2b375cab9e6310885755509b5d7e27b8a902bf6a2c78d5af3"
+    },
+    {
+      "path": "sdk/ontology/objects/AppViewArtifact.ts",
+      "sha256": "b1ef3e46daba9448d006e973e0fd9558011de6f5cd884bf73b1171ca77caa5f5"
+    },
+    {
+      "path": "sdk/ontology/objects/EditorSurface.ts",
+      "sha256": "e382df316216e8d91ccd354d30f0936076ed618ee0f9638ddd00c1edbf7faa1a"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaRegistryEntry.ts",
+      "sha256": "beb75e740299648864ae26312d71cfa43e77d2658e13a69841fc5572b717e54f"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaSform.ts",
+      "sha256": "ee12535289c47d60180129d8a00b5663647709ba57e811c3738e2f1b79aeab93"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationRecord.ts",
+      "sha256": "3b9c90f3afc42023164bca99a7b91ff4e4734cd2be3fd80d354df8b80c72a7d9"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
