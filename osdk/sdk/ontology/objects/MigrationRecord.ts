@@ -17,31 +17,33 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
-    | 'completedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'executedAt'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isRolledBack'
     | 'migrationName'
-    | 'sourceVersion'
-    | 'startedAt'
-    | 'status'
-    | 'targetVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceDigest'
+    | 'targetDigest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly affectedSurfaces: EditorSurface.ObjectSet;
+    readonly surfaces: EditorSurface.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,6 +65,12 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
+     *   display name: 'ExecutedAt'
+     */
+    readonly executedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -75,33 +83,39 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
+     *   display name: 'IsRolledBack'
+     */
+    readonly isRolledBack: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'MigrationName'
      */
     readonly migrationName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'SourceDigest'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly sourceDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetVersion'
+     *   display name: 'TargetDigest'
      */
-    readonly targetVersion: $PropType['string'] | undefined;
+    readonly targetDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +158,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     strictProps: MigrationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record tracking schema or artifact migration events between ontology versions, ensuring data consistency across editor surface upgrades.';
+    description: 'Record tracking a schema or artifact migration step, including execution mode, digest verification, and rollback state.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -153,13 +167,13 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      affectedSurfaces: $ObjectMetadata.Link<EditorSurface, true>;
+      surfaces: $ObjectMetadata.Link<EditorSurface, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +182,9 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,6 +206,12 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExecutedAt'
+       */
+      executedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -204,33 +224,39 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsRolledBack'
+       */
+      isRolledBack: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'MigrationName'
        */
       migrationName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'SourceDigest'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetVersion'
+       *   display name: 'TargetDigest'
        */
-      targetVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      targetDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,21 +17,24 @@ import type {
 
 export namespace AppViewArtifact {
   export type PropertyKeys =
-    | 'buildTimestamp'
-    | 'buildTool'
-    | 'cljsEntryPath'
+    | 'artifactDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deployedAt'
     | 'deploymentTarget'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'tsEntryPath'
+    | 'isLive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'viewId';
+    | 'wranglerConfigHash';
 
   export interface Links {
+    readonly surface: $SingleLinkAccessor<EditorSurface>;
     readonly surfaces: EditorSurface.ObjectSet;
   }
 
@@ -39,27 +42,27 @@ export namespace AppViewArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'ArtifactDigest'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly artifactDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildTool'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildTool: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CljsEntryPath'
-     */
-    readonly cljsEntryPath: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -93,9 +96,21 @@ export namespace AppViewArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'TsEntryPath'
+     *   display name: 'IsLive'
      */
-    readonly tsEntryPath: $PropType['string'] | undefined;
+    readonly isLive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,9 +126,9 @@ export namespace AppViewArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'ViewId'
+     *   display name: 'WranglerConfigHash'
      */
-    readonly viewId: $PropType['string'] | undefined;
+    readonly wranglerConfigHash: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,7 +159,7 @@ export interface AppViewArtifact extends $ObjectTypeDefinition {
     strictProps: AppViewArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AppViewArtifact';
-    description: 'A deployable application view artifact containing the ClojureScript source, TypeScript shim, and build configuration for a specific editor view.';
+    description: 'Deployable artifact bundle for an app-view containing editor surface WASM, TypeScript shims, and Wrangler configuration.';
     displayName: 'App View Artifact';
     icon: {
       type: 'blueprint';
@@ -153,12 +168,13 @@ export interface AppViewArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      surface: $ObjectMetadata.Link<EditorSurface, false>;
       surfaces: $ObjectMetadata.Link<EditorSurface, true>;
     };
     pluralDisplayName: '';
@@ -168,27 +184,27 @@ export interface AppViewArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'ArtifactDigest'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildTool'
+       *   display name: 'CanonicalTargetId'
        */
-      buildTool: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CljsEntryPath'
-       */
-      cljsEntryPath: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,9 +238,21 @@ export interface AppViewArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TsEntryPath'
+       *   display name: 'IsLive'
        */
-      tsEntryPath: $PropertyDef<'string', 'nullable', 'single'>;
+      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,9 +268,9 @@ export interface AppViewArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ViewId'
+       *   display name: 'WranglerConfigHash'
        */
-      viewId: $PropertyDef<'string', 'nullable', 'single'>;
+      wranglerConfigHash: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AppViewArtifact';
     status: 'ACTIVE';

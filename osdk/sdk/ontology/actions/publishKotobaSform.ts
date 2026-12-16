@@ -8,9 +8,15 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace publishKotobaSForm {
+export namespace publishKotobaSform {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,44 +41,50 @@ export namespace publishKotobaSForm {
       nullable: false;
       type: 'string';
     };
-    fieldCount: {
-      displayName: 'FieldCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    formName: {
-      displayName: 'FormName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isLocked: {
-      displayName: 'IsLocked';
+    isPublished: {
+      displayName: 'IsPublished';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    kotodamaJsonldPath: {
-      displayName: 'KotodamaJsonldPath';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    lastModified: {
-      displayName: 'LastModified';
+    publishedAt: {
+      displayName: 'PublishedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    schemaVersion: {
-      displayName: 'SchemaVersion';
+    registryVersion: {
+      displayName: 'RegistryVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemaDigest: {
+      displayName: 'SchemaDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    sformName: {
+      displayName: 'SformName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,9 +104,11 @@ export namespace publishKotobaSForm {
   };
 
   /**
-   * Publish a Kotoba S-form specification, incrementing its schema version and locking the form against further edits.
+   * Publish a Kotoba S-form definition to the registry, computing the schema digest and marking the S-form as published.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -103,19 +117,21 @@ export namespace publishKotobaSForm {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fieldCount?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly formName: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLocked?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly kotodamaJsonldPath: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly schemaVersion: ActionParam.PrimitiveType<'string'>;
+    readonly registryVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly schemaDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly sformName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +141,71 @@ export namespace publishKotobaSForm {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publish a Kotoba S-form specification, incrementing its schema version and locking the form against further edits.
+     * Publish a Kotoba S-form definition to the registry, computing the schema digest and marking the S-form as published.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: publishKotobaSForm.Params,
+      args: publishKotobaSform.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<publishKotobaSForm.Params>,
+      args: ReadonlyArray<publishKotobaSform.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Publish a Kotoba S-form specification, incrementing its schema version and locking the form against further edits.
+ * Publish a Kotoba S-form definition to the registry, computing the schema digest and marking the S-form as published.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} [fieldCount]
- * @param {ActionParam.PrimitiveType<"string">} formName
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isLocked]
- * @param {ActionParam.PrimitiveType<"string">} kotodamaJsonldPath
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
- * @param {ActionParam.PrimitiveType<"string">} schemaVersion
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} registryVersion
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} schemaDigest
+ * @param {ActionParam.PrimitiveType<"string">} sformName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface publishKotobaSForm extends ActionDefinition<publishKotobaSForm.Signatures> {
+export interface publishKotobaSform extends ActionDefinition<publishKotobaSform.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'publishKotobaSForm';
-    description: 'Publish a Kotoba S-form specification, incrementing its schema version and locking the form against further edits.';
-    displayName: 'Publish Kotoba S-Form';
+    apiName: 'publishKotobaSform';
+    description: 'Publish a Kotoba S-form definition to the registry, computing the schema digest and marking the S-form as published.';
+    displayName: 'Publish Kotoba S-form';
     modifiedEntities: {
       KotobaSform: {
         created: true;
         modified: false;
       };
     };
-    parameters: publishKotobaSForm.ParamsDefinition;
-    rid: 'ri.action.publish-kotoba-s-form';
+    parameters: publishKotobaSform.ParamsDefinition;
+    rid: 'ri.action.publish-kotoba-sform';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'publish-kotoba-s-form';
+    unsanitizedApiName: 'publish-kotoba-sform';
 
-    signatures: publishKotobaSForm.Signatures;
+    signatures: publishKotobaSform.Signatures;
   };
-  apiName: 'publishKotobaSForm';
+  apiName: 'publishKotobaSform';
   type: 'action';
-  unsanitizedApiName: 'publish-kotoba-s-form';
+  unsanitizedApiName: 'publish-kotoba-sform';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const publishKotobaSForm: publishKotobaSForm = {
-  apiName: 'publishKotobaSForm',
+export const publishKotobaSform: publishKotobaSform = {
+  apiName: 'publishKotobaSform',
   type: 'action',
-  unsanitizedApiName: 'publish-kotoba-s-form',
+  unsanitizedApiName: 'publish-kotoba-sform',
   osdkMetadata: $osdkMetadata,
 };

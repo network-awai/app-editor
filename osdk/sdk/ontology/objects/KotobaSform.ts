@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EditorSurface } from './EditorSurface.js';
 import type { KotobaRegistryEntry } from './KotobaRegistryEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,26 +17,33 @@ import type {
 
 export namespace KotobaSform {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fieldCount'
-    | 'formName'
     | 'governanceStatus'
-    | 'isLocked'
-    | 'kotodamaJsonldPath'
-    | 'lastModified'
-    | 'schemaVersion'
+    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'registryVersion'
+    | 'repositoryAnchorId'
+    | 'schemaDigest'
+    | 'sformName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly registryEntries: KotobaRegistryEntry.ObjectSet;
-    readonly surface: $SingleLinkAccessor<EditorSurface>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,45 +71,51 @@ export namespace KotobaSform {
     /**
      *   property status: active
      *
-     *   display name: 'FieldCount'
-     */
-    readonly fieldCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FormName'
-     */
-    readonly formName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsLocked'
+     *   display name: 'IsPublished'
      */
-    readonly isLocked: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'KotodamaJsonldPath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly kotodamaJsonldPath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'PublishedAt'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SchemaVersion'
+     *   display name: 'RegistryVersion'
      */
-    readonly schemaVersion: $PropType['string'] | undefined;
+    readonly registryVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemaDigest'
+     */
+    readonly schemaDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SformName'
+     */
+    readonly sformName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,8 +158,8 @@ export interface KotobaSform extends $ObjectTypeDefinition {
     strictProps: KotobaSform.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaSform';
-    description: 'A Kotoba S-form specification that defines the structured data schema and validation rules for editor content.';
-    displayName: 'Kotoba S-Form';
+    description: 'Structured S-form definition used by the Kotoba registry for editor surface type declarations and validation schemas.';
+    displayName: 'Kotoba S-form';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,19 +167,24 @@ export interface KotobaSform extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       registryEntries: $ObjectMetadata.Link<KotobaRegistryEntry, true>;
-      surface: $ObjectMetadata.Link<EditorSurface, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,45 +212,51 @@ export interface KotobaSform extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FieldCount'
-       */
-      fieldCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FormName'
-       */
-      formName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsLocked'
+       *   display name: 'IsPublished'
        */
-      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'KotodamaJsonldPath'
+       *   display name: 'OntologyVerificationState'
        */
-      kotodamaJsonldPath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'PublishedAt'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SchemaVersion'
+       *   display name: 'RegistryVersion'
        */
-      schemaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      registryVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemaDigest'
+       */
+      schemaDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SformName'
+       */
+      sformName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

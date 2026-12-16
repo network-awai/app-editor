@@ -1,9 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KotobaSform } from './KotobaSform.js';
-import type { AppViewArtifact } from './AppViewArtifact.js';
 import type { AiueosSurfaceSpec } from './AiueosSurfaceSpec.js';
+import type { AppViewArtifact } from './AppViewArtifact.js';
 import type { MigrationRecord } from './MigrationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -20,34 +19,48 @@ import type {
 
 export namespace EditorSurface {
   export type PropertyKeys =
-    | 'buildTimestamp'
+    | 'buildDigest'
+    | 'canonicalTargetId'
+    | 'compilationTimestamp'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'provenanceHash'
-    | 'publicationStatus'
+    | 'isDeployed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'surfaceName'
     | 'updatedAt'
     | 'validationDigest'
-    | 'wasmBinaryPath';
+    | 'wasmArtifactPath';
 
   export interface Links {
-    readonly appViews: $SingleLinkAccessor<AppViewArtifact>;
-    readonly governingSpec: $SingleLinkAccessor<AiueosSurfaceSpec>;
-    readonly migrations: $SingleLinkAccessor<MigrationRecord>;
-    readonly sForms: KotobaSform.ObjectSet;
+    readonly artifact: $SingleLinkAccessor<AppViewArtifact>;
+    readonly artifacts: AppViewArtifact.ObjectSet;
+    readonly migration: $SingleLinkAccessor<MigrationRecord>;
+    readonly specification: $SingleLinkAccessor<AiueosSurfaceSpec>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'BuildDigest'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly buildDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompilationTimestamp'
+     */
+    readonly compilationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -81,21 +94,21 @@ export namespace EditorSurface {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsDeployed'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isDeployed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvenanceHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly provenanceHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationStatus'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly publicationStatus: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -117,9 +130,9 @@ export namespace EditorSurface {
     /**
      *   property status: active
      *
-     *   display name: 'WasmBinaryPath'
+     *   display name: 'WasmArtifactPath'
      */
-    readonly wasmBinaryPath: $PropType['string'] | undefined;
+    readonly wasmArtifactPath: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -150,7 +163,7 @@ export interface EditorSurface extends $ObjectTypeDefinition {
     strictProps: EditorSurface.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EditorSurface';
-    description: 'A WASM-compiled editor surface artifact that renders the interactive editing environment for a given application view.';
+    description: 'Runtime representation of an editor surface compiled from a surface specification into WASM, tracking build provenance and deployment state.';
     displayName: 'Editor Surface';
     icon: {
       type: 'blueprint';
@@ -159,16 +172,16 @@ export interface EditorSurface extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appViews: $ObjectMetadata.Link<AppViewArtifact, false>;
-      governingSpec: $ObjectMetadata.Link<AiueosSurfaceSpec, false>;
-      migrations: $ObjectMetadata.Link<MigrationRecord, false>;
-      sForms: $ObjectMetadata.Link<KotobaSform, true>;
+      artifact: $ObjectMetadata.Link<AppViewArtifact, false>;
+      artifacts: $ObjectMetadata.Link<AppViewArtifact, true>;
+      migration: $ObjectMetadata.Link<MigrationRecord, false>;
+      specification: $ObjectMetadata.Link<AiueosSurfaceSpec, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -177,9 +190,21 @@ export interface EditorSurface extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'BuildDigest'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      buildDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompilationTimestamp'
+       */
+      compilationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,21 +238,21 @@ export interface EditorSurface extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsDeployed'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvenanceHash'
+       *   display name: 'OntologyVerificationState'
        */
-      provenanceHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationStatus'
+       *   display name: 'RepositoryAnchorId'
        */
-      publicationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,9 +274,9 @@ export interface EditorSurface extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WasmBinaryPath'
+       *   display name: 'WasmArtifactPath'
        */
-      wasmBinaryPath: $PropertyDef<'string', 'nullable', 'single'>;
+      wasmArtifactPath: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.EditorSurface';
     status: 'ACTIVE';
