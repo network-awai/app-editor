@@ -2,7 +2,7 @@ export {
   compileEditorSurfaceWasm,
   deployAppViewArtifact,
   executeMigrationRecord,
-  publishKotobaSForm,
+  publishKotobaSform,
   registerKotobaRegistryEntry,
   reviseAiueosSurfaceSpec,
 } from './ontology/actions.js';
@@ -15,9 +15,11 @@ export {
   AiueosSurfaceSpec,
   AppViewArtifact,
   EditorSurface,
+  RepositoryAnchor,
   KotobaRegistryEntry,
   KotobaSform,
   MigrationRecord,
+  SekaiShushuDomain,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

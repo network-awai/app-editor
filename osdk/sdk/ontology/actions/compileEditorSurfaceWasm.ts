@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace compileEditorSurfaceWasm {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildTimestamp: {
-      displayName: 'BuildTimestamp';
+    buildDigest: {
+      displayName: 'BuildDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    compilationTimestamp: {
+      displayName: 'CompilationTimestamp';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
     };
     createdAt: {
@@ -47,20 +59,20 @@ export namespace compileEditorSurfaceWasm {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isDeployed: {
+      displayName: 'IsDeployed';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    provenanceHash: {
-      displayName: 'ProvenanceHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    publicationStatus: {
-      displayName: 'PublicationStatus';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -68,7 +80,7 @@ export namespace compileEditorSurfaceWasm {
     surfaceName: {
       displayName: 'SurfaceName';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -83,8 +95,8 @@ export namespace compileEditorSurfaceWasm {
       nullable: false;
       type: 'string';
     };
-    wasmBinaryPath: {
-      displayName: 'WasmBinaryPath';
+    wasmArtifactPath: {
+      displayName: 'WasmArtifactPath';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,10 +104,14 @@ export namespace compileEditorSurfaceWasm {
   };
 
   /**
-   * Trigger a WASM compilation of the editor surface source, updating the binary path, provenance hash, and build timestamp.
+   * Trigger WASM compilation for an editor surface from its linked surface specification, producing a new build artifact with updated digest and timestamp.
    */
   export interface Params {
-    readonly buildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly buildDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compilationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,25 +123,25 @@ export namespace compileEditorSurfaceWasm {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDeployed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly provenanceHash: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publicationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly surfaceName: ActionParam.PrimitiveType<'string'>;
+    readonly surfaceName?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly wasmBinaryPath: ActionParam.PrimitiveType<'string'>;
+    readonly wasmArtifactPath: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger a WASM compilation of the editor surface source, updating the binary path, provenance hash, and build timestamp.
+     * Trigger WASM compilation for an editor surface from its linked surface specification, producing a new build artifact with updated digest and timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileEditorSurfaceWasm.Params,
@@ -140,30 +156,32 @@ export namespace compileEditorSurfaceWasm {
 }
 
 /**
- * Trigger a WASM compilation of the editor surface source, updating the binary path, provenance hash, and build timestamp.
+ * Trigger WASM compilation for an editor surface from its linked surface specification, producing a new build artifact with updated digest and timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [buildTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} buildDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} compilationTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} provenanceHash
- * @param {ActionParam.PrimitiveType<"string">} [publicationStatus]
- * @param {ActionParam.PrimitiveType<"string">} surfaceName
+ * @param {ActionParam.PrimitiveType<"boolean">} [isDeployed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [surfaceName]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} wasmBinaryPath
+ * @param {ActionParam.PrimitiveType<"string">} wasmArtifactPath
  */
 export interface compileEditorSurfaceWasm extends ActionDefinition<compileEditorSurfaceWasm.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileEditorSurfaceWasm';
-    description: 'Trigger a WASM compilation of the editor surface source, updating the binary path, provenance hash, and build timestamp.';
+    description: 'Trigger WASM compilation for an editor surface from its linked surface specification, producing a new build artifact with updated digest and timestamp.';
     displayName: 'Compile Editor Surface WASM';
     modifiedEntities: {
       EditorSurface: {

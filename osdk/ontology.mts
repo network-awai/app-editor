@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,100 +34,144 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-editor under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objEditorSurface = defineObject({
-  apiName: "EditorSurface",
-  displayName: "Editor Surface",
-  pluralDisplayName: "Editor Surfaces",
-  description: "A WASM-compiled editor surface artifact that renders the interactive editing environment for a given application view.",
+export const objAiueosSurfaceSpec = defineObject({
+  apiName: "AiueosSurfaceSpec",
+  displayName: "AIUEOS Surface Specification",
+  pluralDisplayName: "AIUEOS Surface Specifications",
+  description: "Declarative specification for an editor surface rendered via WASM, including layout constraints, interaction bindings, and Kotoba S-form references.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     surfaceName: str(),
-    wasmBinaryPath: str(),
-    provenanceHash: str(),
-    publicationStatus: str(),
-    buildTimestamp: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    layoutVersion: str(),
+    interactionBindings: str(),
+    lastRevisedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objKotobaSform = defineObject({
-  apiName: "KotobaSform",
-  displayName: "Kotoba S-Form",
-  pluralDisplayName: "Kotoba S-Forms",
-  description: "A Kotoba S-form specification that defines the structured data schema and validation rules for editor content.",
+export const objEditorSurface = defineObject({
+  apiName: "EditorSurface",
+  displayName: "Editor Surface",
+  pluralDisplayName: "Editor Surfaces",
+  description: "Runtime representation of an editor surface compiled from a surface specification into WASM, tracking build provenance and deployment state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    formName: str(),
-    schemaVersion: str(),
-    kotodamaJsonldPath: str(),
-    fieldCount: int(),
-    lastModified: ts(),
-    isLocked: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    wasmArtifactPath: str(),
+    buildDigest: str(),
+    compilationTimestamp: ts(),
+    isDeployed: bool(),
+    surfaceName: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,72 +181,51 @@ export const objAppViewArtifact = defineObject({
   apiName: "AppViewArtifact",
   displayName: "App View Artifact",
   pluralDisplayName: "App View Artifacts",
-  description: "A deployable application view artifact containing the ClojureScript source, TypeScript shim, and build configuration for a specific editor view.",
+  description: "Deployable artifact bundle for an app-view containing editor surface WASM, TypeScript shims, and Wrangler configuration.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    viewId: str(),
-    cljsEntryPath: str(),
-    tsEntryPath: str(),
-    buildTool: str(),
+    artifactDigest: str(),
     deploymentTarget: str(),
-    buildTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    wranglerConfigHash: str(),
+    deployedAt: ts(),
+    isLive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAiueosSurfaceSpec = defineObject({
-  apiName: "AiueosSurfaceSpec",
-  displayName: "Aiueos Surface Specification",
-  pluralDisplayName: "Aiueos Surface Specifications",
-  description: "An AI-UI editor surface specification defined in EDN format that governs the layout, behavior, and LLM integration of an editor surface.",
+export const objKotobaSform = defineObject({
+  apiName: "KotobaSform",
+  displayName: "Kotoba S-form",
+  pluralDisplayName: "Kotoba S-forms",
+  description: "Structured S-form definition used by the Kotoba registry for editor surface type declarations and validation schemas.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    specName: str(),
-    layoutConfig: str(),
-    llmModelBinding: str(),
-    xrpcEndpoint: str(),
-    revisionCount: int(),
-    lastRevisionTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMigrationRecord = defineObject({
-  apiName: "MigrationRecord",
-  displayName: "Migration Record",
-  pluralDisplayName: "Migration Records",
-  description: "A record tracking schema or artifact migration events between ontology versions, ensuring data consistency across editor surface upgrades.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    migrationName: str(),
-    sourceVersion: str(),
-    targetVersion: str(),
-    status: str(),
-    startedAt: ts(),
-    completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sformName: str(),
+    schemaDigest: str(),
+    registryVersion: str(),
+    isPublished: bool(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -209,54 +235,60 @@ export const objKotobaRegistryEntry = defineObject({
   apiName: "KotobaRegistryEntry",
   displayName: "Kotoba Registry Entry",
   pluralDisplayName: "Kotoba Registry Entrys",
-  description: "An entry in the Kotoba registry that maps S-form identifiers to their runtime validation handlers and TypeScript type definitions.",
+  description: "Entry in the Kotoba registry mapping S-form identifiers to their published schema digests and validation status.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    registryKey: str(),
-    handlerModule: str(),
-    typeDefinitionPath: str(),
-    validationDepth: int(),
-    isActive: bool(),
+    entryKey: str(),
+    schemaDigest: str(),
+    validationStatus: str(),
     registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSurfaceHasSform = defineLink({
-  apiName: "surfaceHasSform",
-  one: {
-    object: objEditorSurface,
-    metadata: {
-      apiName: "sForms",
-      displayName: "sForms",
-      pluralDisplayName: "sForms",
-      visibility: "NORMAL",
-    },
+export const objMigrationRecord = defineObject({
+  apiName: "MigrationRecord",
+  displayName: "Migration Record",
+  pluralDisplayName: "Migration Records",
+  description: "Record tracking a schema or artifact migration step, including execution mode, digest verification, and rollback state.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    migrationName: str(),
+    sourceDigest: str(),
+    targetDigest: str(),
+    executedAt: ts(),
+    isRolledBack: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objKotobaSform,
-    metadata: {
-      apiName: "surface",
-      displayName: "surface",
-      pluralDisplayName: "surface",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkAppViewUsesSurface = defineLink({
-  apiName: "appViewUsesSurface",
+export const linkSurfaceSpecifiesSurface = defineLink({
+  apiName: "surfaceSpecifiesSurface",
   one: {
-    object: objAppViewArtifact,
+    object: objAiueosSurfaceSpec,
     metadata: {
       apiName: "surfaces",
       displayName: "surfaces",
@@ -267,40 +299,40 @@ export const linkAppViewUsesSurface = defineLink({
   toMany: {
     object: objEditorSurface,
     metadata: {
-      apiName: "appViews",
-      displayName: "appViews",
-      pluralDisplayName: "appViews",
+      apiName: "specification",
+      displayName: "specification",
+      pluralDisplayName: "specification",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSurfaceSpecGovernsSurface = defineLink({
-  apiName: "surfaceSpecGovernsSurface",
+export const linkSurfaceDeployedToArtifact = defineLink({
+  apiName: "surfaceDeployedToArtifact",
   one: {
-    object: objAiueosSurfaceSpec,
+    object: objEditorSurface,
     metadata: {
-      apiName: "governedSurfaces",
-      displayName: "governedSurfaces",
-      pluralDisplayName: "governedSurfaces",
+      apiName: "artifacts",
+      displayName: "artifacts",
+      pluralDisplayName: "artifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objEditorSurface,
+    object: objAppViewArtifact,
     metadata: {
-      apiName: "governingSpec",
-      displayName: "governingSpec",
-      pluralDisplayName: "governingSpec",
+      apiName: "surface",
+      displayName: "surface",
+      pluralDisplayName: "surface",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSFormHasRegistryEntry = defineLink({
-  apiName: "sFormHasRegistryEntry",
+export const linkSformRegisteredInEntry = defineLink({
+  apiName: "sformRegisteredInEntry",
   one: {
     object: objKotobaSform,
     metadata: {
@@ -313,49 +345,118 @@ export const linkSFormHasRegistryEntry = defineLink({
   toMany: {
     object: objKotobaRegistryEntry,
     metadata: {
-      apiName: "sForm",
-      displayName: "sForm",
-      pluralDisplayName: "sForm",
+      apiName: "sform",
+      displayName: "sform",
+      pluralDisplayName: "sform",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationAffectsSurface = defineLink({
-  apiName: "migrationAffectsSurface",
+export const linkMigrationTargetsSurface = defineLink({
+  apiName: "migrationTargetsSurface",
   one: {
     object: objMigrationRecord,
     metadata: {
-      apiName: "affectedSurfaces",
-      displayName: "affectedSurfaces",
-      pluralDisplayName: "affectedSurfaces",
+      apiName: "surfaces",
+      displayName: "surfaces",
+      pluralDisplayName: "surfaces",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objEditorSurface,
     metadata: {
-      apiName: "migrations",
-      displayName: "migrations",
-      pluralDisplayName: "migrations",
+      apiName: "migration",
+      displayName: "migration",
+      pluralDisplayName: "migration",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionCompileEditorSurfaceWasm = defineCreateObjectAction({
-  objectType: objEditorSurface,
-  apiName: "compile-editor-surface-wasm",
-  displayName: "Compile Editor Surface WASM",
-  description: "Trigger a WASM compilation of the editor surface source, updating the binary path, provenance hash, and build timestamp.",
+export const linkArtifactContainsSurface = defineLink({
+  apiName: "artifactContainsSurface",
+  one: {
+    object: objAppViewArtifact,
+    metadata: {
+      apiName: "surfaces",
+      displayName: "surfaces",
+      pluralDisplayName: "surfaces",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objEditorSurface,
+    metadata: {
+      apiName: "artifact",
+      displayName: "artifact",
+      pluralDisplayName: "artifact",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "aiueosEditorSurfaceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "aiueosEditorSurfaceGovernedRecords",
+      displayName: "aiueosEditorSurfaceGovernedRecords",
+      pluralDisplayName: "aiueosEditorSurfaceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAiueosSurfaceSpec,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "aiueosEditorSurfaceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "aiueosEditorSurfaceDomainItems",
+      displayName: "aiueosEditorSurfaceDomainItems",
+      pluralDisplayName: "aiueosEditorSurfaceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAiueosSurfaceSpec,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionReviseAiueosSurfaceSpec = defineCreateObjectAction({
+  objectType: objAiueosSurfaceSpec,
+  apiName: "revise-aiueos-surface-spec",
+  displayName: "Revise AIUEOS Surface Specification",
+  description: "Apply a new revision to an AIUEOS surface specification, updating layout version, interaction bindings, and recomputing the validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     surfaceName: reqStr(),
-    wasmBinaryPath: reqStr(),
-    provenanceHash: reqStr(),
+    layoutVersion: reqStr(),
+    interactionBindings: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -364,17 +465,17 @@ export const actionCompileEditorSurfaceWasm = defineCreateObjectAction({
   },
 });
 
-export const actionPublishKotobaSForm = defineCreateObjectAction({
-  objectType: objKotobaSform,
-  apiName: "publish-kotoba-s-form",
-  displayName: "Publish Kotoba S-Form",
-  description: "Publish a Kotoba S-form specification, incrementing its schema version and locking the form against further edits.",
+export const actionCompileEditorSurfaceWasm = defineCreateObjectAction({
+  objectType: objEditorSurface,
+  apiName: "compile-editor-surface-wasm",
+  displayName: "Compile Editor Surface WASM",
+  description: "Trigger WASM compilation for an editor surface from its linked surface specification, producing a new build artifact with updated digest and timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    formName: reqStr(),
-    schemaVersion: reqStr(),
-    kotodamaJsonldPath: reqStr(),
+    wasmArtifactPath: reqStr(),
+    buildDigest: reqStr(),
+    compilationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -387,13 +488,32 @@ export const actionDeployAppViewArtifact = defineCreateObjectAction({
   objectType: objAppViewArtifact,
   apiName: "deploy-app-view-artifact",
   displayName: "Deploy App View Artifact",
-  description: "Deploy the app view artifact to its configured deployment target, updating the isDeployed flag and build timestamp.",
+  description: "Deploy a compiled app-view artifact bundle to the specified deployment target, updating deployment timestamp and live status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    viewId: reqStr(),
-    cljsEntryPath: reqStr(),
-    tsEntryPath: reqStr(),
+    artifactDigest: reqStr(),
+    deploymentTarget: reqStr(),
+    wranglerConfigHash: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishKotobaSform = defineCreateObjectAction({
+  objectType: objKotobaSform,
+  apiName: "publish-kotoba-sform",
+  displayName: "Publish Kotoba S-form",
+  description: "Publish a Kotoba S-form definition to the registry, computing the schema digest and marking the S-form as published.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sformName: reqStr(),
+    schemaDigest: reqStr(),
+    registryVersion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -406,13 +526,13 @@ export const actionRegisterKotobaRegistryEntry = defineCreateObjectAction({
   objectType: objKotobaRegistryEntry,
   apiName: "register-kotoba-registry-entry",
   displayName: "Register Kotoba Registry Entry",
-  description: "Register a new Kotoba registry entry mapping an S-form identifier to its runtime handler and type definitions.",
+  description: "Register a new entry in the Kotoba registry linking an S-form to its schema digest and validation status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    registryKey: reqStr(),
-    handlerModule: reqStr(),
-    typeDefinitionPath: reqStr(),
+    entryKey: reqStr(),
+    schemaDigest: reqStr(),
+    validationStatus: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -425,32 +545,13 @@ export const actionExecuteMigrationRecord = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "execute-migration-record",
   displayName: "Execute Migration Record",
-  description: "Execute a pending migration record, applying schema changes across affected editor surfaces and updating migration status.",
+  description: "Execute a migration step according to the governed execution mode, verifying source and target digests and recording the execution timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     migrationName: reqStr(),
-    sourceVersion: reqStr(),
-    targetVersion: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionReviseAiueosSurfaceSpec = defineCreateObjectAction({
-  objectType: objAiueosSurfaceSpec,
-  apiName: "revise-aiueos-surface-spec",
-  displayName: "Revise Aiueos Surface Spec",
-  description: "Create a new revision of the Aiueos surface specification, updating layout config, LLM model binding, and revision count.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    specName: reqStr(),
-    layoutConfig: reqStr(),
-    llmModelBinding: reqStr(),
+    sourceDigest: reqStr(),
+    targetDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for network-awai/app-editor
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.aiueoseditorsurface.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-editor")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 3155)
+    (:md/sha256 "8225b10193cb3575d58372c83e97fabd4c4de965b8a047ebc145562f44ad9278"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/editor-surface-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2283)
+    (:md/sha256 "03ab78101113e5dbb6ee8a8d4dfa3c6f5c300d1e3b60bcdf5cff0b314b14a28e"))
+
+)

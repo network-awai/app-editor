@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerKotobaRegistryEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,6 +35,12 @@ export namespace registerKotobaRegistryEntry {
       nullable: false;
       type: 'string';
     };
+    entryKey: {
+      displayName: 'EntryKey';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,17 +53,17 @@ export namespace registerKotobaRegistryEntry {
       nullable: false;
       type: 'string';
     };
-    handlerModule: {
-      displayName: 'HandlerModule';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     isActive: {
       displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     registeredAt: {
       displayName: 'RegisteredAt';
@@ -59,14 +71,14 @@ export namespace registerKotobaRegistryEntry {
       nullable: true;
       type: 'timestamp';
     };
-    registryKey: {
-      displayName: 'RegistryKey';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    typeDefinitionPath: {
-      displayName: 'TypeDefinitionPath';
+    schemaDigest: {
+      displayName: 'SchemaDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,14 +89,14 @@ export namespace registerKotobaRegistryEntry {
       nullable: true;
       type: 'timestamp';
     };
-    validationDepth: {
-      displayName: 'ValidationDepth';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     validationDigest: {
       displayName: 'ValidationDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    validationStatus: {
+      displayName: 'ValidationStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,40 +104,44 @@ export namespace registerKotobaRegistryEntry {
   };
 
   /**
-   * Register a new Kotoba registry entry mapping an S-form identifier to its runtime handler and type definitions.
+   * Register a new entry in the Kotoba registry linking an S-form to its schema digest and validation status.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly entryKey: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly handlerModule: ActionParam.PrimitiveType<'string'>;
-
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly registryKey: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly typeDefinitionPath: ActionParam.PrimitiveType<'string'>;
+    readonly schemaDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly validationDepth?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly validationStatus: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new Kotoba registry entry mapping an S-form identifier to its runtime handler and type definitions.
+     * Register a new entry in the Kotoba registry linking an S-form to its schema digest and validation status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerKotobaRegistryEntry.Params,
@@ -140,30 +156,32 @@ export namespace registerKotobaRegistryEntry {
 }
 
 /**
- * Register a new Kotoba registry entry mapping an S-form identifier to its runtime handler and type definitions.
+ * Register a new entry in the Kotoba registry linking an S-form to its schema digest and validation status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} entryKey
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} handlerModule
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
- * @param {ActionParam.PrimitiveType<"string">} registryKey
- * @param {ActionParam.PrimitiveType<"string">} typeDefinitionPath
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} schemaDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"integer">} [validationDepth]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} validationStatus
  */
 export interface registerKotobaRegistryEntry extends ActionDefinition<registerKotobaRegistryEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerKotobaRegistryEntry';
-    description: 'Register a new Kotoba registry entry mapping an S-form identifier to its runtime handler and type definitions.';
+    description: 'Register a new entry in the Kotoba registry linking an S-form to its schema digest and validation status.';
     displayName: 'Register Kotoba Registry Entry';
     modifiedEntities: {
       KotobaRegistryEntry: {

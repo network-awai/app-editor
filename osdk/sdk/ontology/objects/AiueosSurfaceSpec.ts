@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EditorSurface } from './EditorSurface.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +19,34 @@ import type {
 
 export namespace AiueosSurfaceSpec {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastRevisionTimestamp'
-    | 'layoutConfig'
-    | 'llmModelBinding'
-    | 'revisionCount'
-    | 'specName'
+    | 'interactionBindings'
+    | 'lastRevisedAt'
+    | 'layoutVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'surfaceName'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'xrpcEndpoint';
+    | 'validationDigest';
 
   export interface Links {
-    readonly governedSurfaces: EditorSurface.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly surfaces: EditorSurface.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,33 +80,39 @@ export namespace AiueosSurfaceSpec {
     /**
      *   property status: active
      *
-     *   display name: 'LastRevisionTimestamp'
+     *   display name: 'InteractionBindings'
      */
-    readonly lastRevisionTimestamp: $PropType['timestamp'] | undefined;
+    readonly interactionBindings: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LayoutConfig'
+     *   display name: 'LastRevisedAt'
      */
-    readonly layoutConfig: $PropType['string'] | undefined;
+    readonly lastRevisedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LlmModelBinding'
+     *   display name: 'LayoutVersion'
      */
-    readonly llmModelBinding: $PropType['string'] | undefined;
+    readonly layoutVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RevisionCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly revisionCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpecName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly specName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SurfaceName'
+     */
+    readonly surfaceName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -108,12 +125,6 @@ export namespace AiueosSurfaceSpec {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'XrpcEndpoint'
-     */
-    readonly xrpcEndpoint: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,8 +155,8 @@ export interface AiueosSurfaceSpec extends $ObjectTypeDefinition {
     strictProps: AiueosSurfaceSpec.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AiueosSurfaceSpec';
-    description: 'An AI-UI editor surface specification defined in EDN format that governs the layout, behavior, and LLM integration of an editor surface.';
-    displayName: 'Aiueos Surface Specification';
+    description: 'Declarative specification for an editor surface rendered via WASM, including layout constraints, interaction bindings, and Kotoba S-form references.';
+    displayName: 'AIUEOS Surface Specification';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,18 +164,26 @@ export interface AiueosSurfaceSpec extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedSurfaces: $ObjectMetadata.Link<EditorSurface, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      surfaces: $ObjectMetadata.Link<EditorSurface, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,33 +217,39 @@ export interface AiueosSurfaceSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastRevisionTimestamp'
+       *   display name: 'InteractionBindings'
        */
-      lastRevisionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      interactionBindings: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LayoutConfig'
+       *   display name: 'LastRevisedAt'
        */
-      layoutConfig: $PropertyDef<'string', 'nullable', 'single'>;
+      lastRevisedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LlmModelBinding'
+       *   display name: 'LayoutVersion'
        */
-      llmModelBinding: $PropertyDef<'string', 'nullable', 'single'>;
+      layoutVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RevisionCount'
+       *   display name: 'OntologyVerificationState'
        */
-      revisionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpecName'
+       *   display name: 'RepositoryAnchorId'
        */
-      specName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SurfaceName'
+       */
+      surfaceName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,12 +262,6 @@ export interface AiueosSurfaceSpec extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'XrpcEndpoint'
-       */
-      xrpcEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AiueosSurfaceSpec';
     status: 'ACTIVE';

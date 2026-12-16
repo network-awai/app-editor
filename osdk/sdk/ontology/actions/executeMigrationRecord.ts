@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeMigrationRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    completedAt: {
-      displayName: 'CompletedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,6 +35,12 @@ export namespace executeMigrationRecord {
       nullable: false;
       type: 'string';
     };
+    executedAt: {
+      displayName: 'ExecutedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,32 +53,38 @@ export namespace executeMigrationRecord {
       nullable: false;
       type: 'string';
     };
+    isRolledBack: {
+      displayName: 'IsRolledBack';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     migrationName: {
       displayName: 'MigrationName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sourceVersion: {
-      displayName: 'SourceVersion';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceDigest: {
+      displayName: 'SourceDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    startedAt: {
-      displayName: 'StartedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    status: {
-      displayName: 'Status';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    targetVersion: {
-      displayName: 'TargetVersion';
+    targetDigest: {
+      displayName: 'TargetDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,10 +104,10 @@ export namespace executeMigrationRecord {
   };
 
   /**
-   * Execute a pending migration record, applying schema changes across affected editor surfaces and updating migration status.
+   * Execute a migration step according to the governed execution mode, verifying source and target digests and recording the execution timestamp.
    */
   export interface Params {
-    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,19 +115,23 @@ export namespace executeMigrationRecord {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly executedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isRolledBack?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly migrationName: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceVersion: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly sourceDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly targetVersion: ActionParam.PrimitiveType<'string'>;
+    readonly targetDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace executeMigrationRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute a pending migration record, applying schema changes across affected editor surfaces and updating migration status.
+     * Execute a migration step according to the governed execution mode, verifying source and target digests and recording the execution timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeMigrationRecord.Params,
@@ -140,30 +156,32 @@ export namespace executeMigrationRecord {
 }
 
 /**
- * Execute a pending migration record, applying schema changes across affected editor surfaces and updating migration status.
+ * Execute a migration step according to the governed execution mode, verifying source and target digests and recording the execution timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [executedAt]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRolledBack]
  * @param {ActionParam.PrimitiveType<"string">} migrationName
- * @param {ActionParam.PrimitiveType<"string">} sourceVersion
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
- * @param {ActionParam.PrimitiveType<"string">} [status]
- * @param {ActionParam.PrimitiveType<"string">} targetVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceDigest
+ * @param {ActionParam.PrimitiveType<"string">} targetDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface executeMigrationRecord extends ActionDefinition<executeMigrationRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeMigrationRecord';
-    description: 'Execute a pending migration record, applying schema changes across affected editor surfaces and updating migration status.';
+    description: 'Execute a migration step according to the governed execution mode, verifying source and target digests and recording the execution timestamp.';
     displayName: 'Execute Migration Record';
     modifiedEntities: {
       MigrationRecord: {
