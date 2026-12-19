@@ -41,6 +41,7 @@ async function cmdCreateProject(sdk: HostSDK, body: Uint8Array): Promise<unknown
     projectId,
     name: args.name,
     template: args.template || "vanilla",
+    sharingFlags: { ...DEFAULT_SHARING_FLAGS, ...((args.sharingFlags as Partial<SharingFlags>) ?? {}) },
     createdAt: nowISO(),
     ...rls,
   };
@@ -55,6 +56,23 @@ async function cmdListProjects(sdk: HostSDK, body: Uint8Array): Promise<unknown>
   const db = createKyselyDb();
   const rows = await db.selectFrom("vertex_editor_project").selectAll().where("actor_id","=",actorNanoid).orderBy("created_at","desc").offset(offset).limit(limit).execute();
   return { projects: rows, offset, limit };
+}
+
+// SuperGun sharing feature flags (default OFF)
+export type SharingFlags = { editorReproduceScreen: boolean; commentAttachVideo: boolean; commentAttachImage: boolean };
+export const DEFAULT_SHARING_FLAGS: SharingFlags = { editorReproduceScreen: false, commentAttachVideo: false, commentAttachImage: false };
+export function sharingFlagsOf(record) {
+  const f = (record && record.sharingFlags) || {};
+  return { editorReproduceScreen: f.editorReproduceScreen === true, commentAttachVideo: f.commentAttachVideo === true, commentAttachImage: f.commentAttachImage === true };
+}
+function assertSharingFlag(record, key) {
+  if (!sharingFlagsOf(record)[key]) throw new Error('feature-flag-off:' + key);
+}
+function commentRkey(projectId, commentId) { return 'comment-' + projectId + '-' + commentId; }
+function mediaKind(mimeType) {
+  if (mimeType.indexOf('video/') === 0) return 'video';
+  if (mimeType.indexOf('image/') === 0) return 'image';
+  return null;
 }
 
 interface WriteFileArgs {
@@ -110,6 +128,38 @@ async function cmdListFiles(_sdk: HostSDK, body: Uint8Array): Promise<unknown> {
   const db = createKyselyDb();
   const rows = await db.selectFrom("vertex_editor_file").selectAll().where("project_id","=",args.projectId as string).where("actor_id","=",actorNanoid).orderBy("path","asc").offset(offset).limit(limit).execute();
   return { projectId: args.projectId, files: rows, offset, limit };
+}
+
+async function cmdAttachCommentMedia(sdk: HostSDK, body: Uint8Array): Promise<unknown> {
+  const args = parseLexiconInput("com.etzhayyim.apps.editor.attachCommentMedia", body) as { projectId?: string; commentId?: string; fileName?: string; mimeType?: string; contentBase64?: string; text?: string };
+  if (!args.projectId || !args.commentId || !args.fileName || !args.mimeType || !args.contentBase64) return { error: "projectId, commentId, fileName, mimeType, contentBase64 required" };
+  const kind = mediaKind(args.mimeType);
+  if (!kind) return { error: "unsupported media type: " + args.mimeType };
+  const db = createKyselyDb();
+  const rows = await db.selectFrom("vertex_editor_project").selectAll().where("project_id","=",args.projectId).where("actor_id","=",actorNanoid).limit(1).execute();
+  const proj = rows[0];
+  if (!proj) return { error: "project not found" };
+  assertSharingFlag(proj as unknown as Record<string, unknown>, kind === "video" ? "commentAttachVideo" : "commentAttachImage");
+  const bytes = Uint8Array.from(atob(args.contentBase64), (c) => c.charCodeAt(0));
+  const sha256 = await sha256Hex(bytes);
+  await sdk.pds.cdnUpload("editor", sha256, bytes, args.mimeType);
+  const record = { projectId: args.projectId, commentId: args.commentId, kind, fileName: args.fileName, mimeType: args.mimeType, blobRef: "editor/" + sha256, sha256, sizeBytes: bytes.length, text: args.text ?? "", createdAt: nowISO(), ...rlsDefaults(actorNanoid) };
+  await sdk.pds.createRecord("editorCommentMedia", record, commentRkey(args.projectId, args.commentId));
+  return record;
+}
+
+async function cmdReproduceScreen(_sdk: HostSDK, body: Uint8Array): Promise<unknown> {
+  const args = parseLexiconInput("com.etzhayyim.apps.editor.reproduceScreen", body) as { projectId?: string; path?: string };
+  if (!args.projectId) return { error: "projectId required" };
+  const db = createKyselyDb();
+  const rows = await db.selectFrom("vertex_editor_project").selectAll().where("project_id","=",args.projectId).where("actor_id","=",actorNanoid).limit(1).execute();
+  const proj = rows[0];
+  if (!proj) return { error: "project not found" };
+  assertSharingFlag(proj as unknown as Record<string, unknown>, "editorReproduceScreen");
+  const url = new URL("/editor", "https://editor.etzhayyim.com");
+  url.searchParams.set("projectId", args.projectId);
+  if (args.path) url.searchParams.set("path", args.path);
+  return { url: url.toString(), projectId: args.projectId, path: args.path ?? null, flags: sharingFlagsOf(proj as unknown as Record<string, unknown>) };
 }
 
 async function cmdGenerate(sdk: HostSDK, body: Uint8Array): Promise<unknown> {
@@ -206,6 +256,12 @@ const UI_HTML = `<!DOCTYPE html>
       <option value="svelte">Svelte</option>
       <option value="vanilla">Vanilla</option>
     </select>
+    <label><input type="checkbox" id="flagReproduce"> editor reproduce</label>
+    <label><input type="checkbox" id="flagVideo"> attach video</label>
+    <label><input type="checkbox" id="flagImage"> attach image</label>
+    <button id="attachVideoBtn" disabled>Attach video</button>
+    <button id="attachImageBtn" disabled>Attach image</button>
+    <button id="reproduceBtn" disabled>Open in editor</button>
     <button id="generateBtn">Generate</button>
   </footer>
 </div>
@@ -374,6 +430,40 @@ document.getElementById("generateBtn").onclick = async () => {
 };
 
 // ── Init ──
+function syncSharingButtons() {
+  document.getElementById("attachVideoBtn").disabled = !document.getElementById("flagVideo").checked;
+  document.getElementById("attachImageBtn").disabled = !document.getElementById("flagImage").checked;
+  document.getElementById("reproduceBtn").disabled = !document.getElementById("flagReproduce").checked;
+}
+for (const id of ["flagReproduce", "flagVideo", "flagImage"]) {
+  document.getElementById(id).onchange = syncSharingButtons;
+}
+async function pickAndAttach(accept, kind) {
+  if (!state.projectId) return toast("create a project first");
+  const input = document.createElement("input");
+  input.type = "file"; input.accept = accept;
+  input.onchange = async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const buf = new Uint8Array(await file.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    const res = await xrpc("com.etzhayyim.apps.editor.attachCommentMedia", {
+      projectId: state.projectId, commentId: "c-" + Date.now(), fileName: file.name,
+      mimeType: file.type || (kind === "video" ? "video/mp4" : "image/png"), contentBase64: btoa(bin), text: "",
+    });
+    toast(res.sha256 ? "Attached " + kind + " " + res.sha256.slice(0, 8) : "attach failed: " + JSON.stringify(res).slice(0, 120));
+  };
+  input.click();
+}
+document.getElementById("attachVideoBtn").onclick = () => pickAndAttach("video/*", "video");
+document.getElementById("attachImageBtn").onclick = () => pickAndAttach("image/*", "image");
+document.getElementById("reproduceBtn").onclick = async () => {
+  if (!state.projectId) return toast("create a project first");
+  const res = await xrpc("com.etzhayyim.apps.editor.reproduceScreen", { projectId: state.projectId, path: state.currentPath || undefined });
+  if (res.url) window.open(res.url, "_blank"); else toast("reproduce failed: " + JSON.stringify(res).slice(0, 120));
+};
+syncSharingButtons();
 renderProjects(); renderFiles();
 mountSandpack();
 </script>
@@ -428,6 +518,12 @@ const _inner = createWorkerExport((sdk) => {
     )
     .query(nsid("com.etzhayyim.apps.editor.readFile"), (_ctx, body) => cmdReadFile(sdk, body))
     .query(nsid("com.etzhayyim.apps.editor.listFiles"), (_ctx, body) => cmdListFiles(sdk, body))
+    .command(nsid("com.etzhayyim.apps.editor.attachCommentMedia"), (_ctx, body) => cmdAttachCommentMedia(sdk, body),
+      asAgentTool("Attach video or image media to an editor comment (feature-flagged)"),
+      withCapabilityTags("editor", "comment", "attach"),
+      withOCELEvent("editor.comment.mediaAttached"),
+    )
+    .query(nsid("com.etzhayyim.apps.editor.reproduceScreen"), (_ctx, body) => cmdReproduceScreen(sdk, body))
     .command(nsid("com.etzhayyim.apps.editor.generate"), (_ctx, body) => cmdGenerate(sdk, body),
       asAgentTool("v0.dev-style code generation from a natural-language prompt"),
       withCapabilityTags("editor", "llm", "codegen"),
