@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1200" viewBox="0 0 1080 1200">
+<rect width="1080" height="1200" fill="#0b0d10"/>
+<text x="48" y="64" fill="#e6e6e6" font-family="sans-serif" font-size="34" font-weight="700">SuperGun — image sharing flows (feature-flagged)</text>
+<text x="48" y="100" fill="#9aa4b2" font-family="sans-serif" font-size="19">Screenshot alone carries no evidence. Reproduce in editor, or attach video/image to a comment.</text>
+<rect x="48" y="140" width="984" height="300" rx="16" fill="#15181d" stroke="#262a31"/>
+<rect x="48" y="140" width="984" height="6" fill="#7aa2ff"/>
+<text x="76" y="192" fill="#e6e6e6" font-family="sans-serif" font-size="26" font-weight="700">1  EDITOR REPRODUCE</text>
+<text x="76" y="228" fill="#7aa2ff" font-family="monospace" font-size="21">flag: editor.reproduceScreen</text>
+<text x="76" y="272" fill="#c9d1d9" font-family="sans-serif" font-size="20">Open the same screen in the editor
+from a comment link: route + state + files
+restored, diff vs. current. No screenshot needed.</text>
+<rect x="76" y="378" width="300" height="40" rx="8" fill="#7aa2ff"/><text x="92" y="405" fill="#0b0d10" font-family="sans-serif" font-size="18" font-weight="700">Open / Attach</text>
+<rect x="48" y="476" width="984" height="300" rx="16" fill="#15181d" stroke="#262a31"/>
+<rect x="48" y="476" width="984" height="6" fill="#ffb86b"/>
+<text x="76" y="528" fill="#e6e6e6" font-family="sans-serif" font-size="26" font-weight="700">2  VIDEO ATTACHMENT</text>
+<text x="76" y="564" fill="#ffb86b" font-family="monospace" font-size="21">flag: comment.attachVideo</text>
+<text x="76" y="608" fill="#c9d1d9" font-family="sans-serif" font-size="20">Record on device, attach .mp4 to the comment.
+Playback inline; blob is content-addressed (SHA-256).
+Flag off = button hidden, upload rejected.</text>
+<rect x="76" y="714" width="300" height="40" rx="8" fill="#ffb86b"/><text x="92" y="741" fill="#0b0d10" font-family="sans-serif" font-size="18" font-weight="700">Open / Attach</text>
+<rect x="48" y="812" width="984" height="300" rx="16" fill="#15181d" stroke="#262a31"/>
+<rect x="48" y="812" width="984" height="6" fill="#8be09a"/>
+<text x="76" y="864" fill="#e6e6e6" font-family="sans-serif" font-size="26" font-weight="700">3  IMAGE ATTACHMENT</text>
+<text x="76" y="900" fill="#8be09a" font-family="monospace" font-size="21">flag: comment.attachImage</text>
+<text x="76" y="944" fill="#c9d1d9" font-family="sans-serif" font-size="20">Attach .png/.jpg to the comment when video is
+too heavy. Same blob path as editor files.
+Flag off = button hidden, upload rejected.</text>
+<rect x="76" y="1050" width="300" height="40" rx="8" fill="#8be09a"/><text x="92" y="1077" fill="#0b0d10" font-family="sans-serif" font-size="18" font-weight="700">Open / Attach</text>
+<text x="48" y="1160" fill="#9aa4b2" font-family="sans-serif" font-size="18">Flags default OFF. Enable per-project in editor settings; server rejects uploads when off.</text>
+</svg>
