@@ -61,15 +61,15 @@ async function cmdListProjects(sdk: HostSDK, body: Uint8Array): Promise<unknown>
 // SuperGun sharing feature flags (default OFF)
 export type SharingFlags = { editorReproduceScreen: boolean; commentAttachVideo: boolean; commentAttachImage: boolean };
 export const DEFAULT_SHARING_FLAGS: SharingFlags = { editorReproduceScreen: false, commentAttachVideo: false, commentAttachImage: false };
-export function sharingFlagsOf(record) {
-  const f = (record && record.sharingFlags) || {};
+export function sharingFlagsOf(record: Record<string, unknown> | null | undefined): SharingFlags {
+  const f = ((record && record.sharingFlags) || {}) as Partial<SharingFlags>;
   return { editorReproduceScreen: f.editorReproduceScreen === true, commentAttachVideo: f.commentAttachVideo === true, commentAttachImage: f.commentAttachImage === true };
 }
-function assertSharingFlag(record, key) {
+function assertSharingFlag(record: Record<string, unknown> | null | undefined, key: keyof SharingFlags): void {
   if (!sharingFlagsOf(record)[key]) throw new Error('feature-flag-off:' + key);
 }
-function commentRkey(projectId, commentId) { return 'comment-' + projectId + '-' + commentId; }
-function mediaKind(mimeType) {
+function commentRkey(projectId: string, commentId: string): string { return 'comment-' + projectId + '-' + commentId; }
+function mediaKind(mimeType: string): "video" | "image" | null {
   if (mimeType.indexOf('video/') === 0) return 'video';
   if (mimeType.indexOf('image/') === 0) return 'image';
   return null;
